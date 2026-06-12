@@ -202,6 +202,8 @@ Aspiring Data Analyst | AI Enthusiast | Machine Learning Developer
 
 📌 Passionate about Artificial Intelligence, Data Analytics, Machine Learning, and Building Intelligent Systems.
 
+**Co-developer**
+Godavarthi Chiranjeevi Naga Manas
 **_______________________________________________________________________________________________________________________**
 
 **🌐 Connect With Me**
