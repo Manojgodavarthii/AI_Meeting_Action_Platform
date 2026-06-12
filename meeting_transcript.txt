@@ -1,0 +1,3 @@
+Sarah: We need to complete the backend API by 12/25/2026.
+Marcus: I will design the new landing page and finish it by 12/28/2026.
+Chloe: I'll prepare the project report and submit it.

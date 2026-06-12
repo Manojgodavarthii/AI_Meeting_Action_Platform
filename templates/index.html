@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EchoAction AI - Meeting-to-Action Platform</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #020617 100%);
+            --card-bg: rgba(30, 41, 59, 0.45);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --accent-primary: #6366f1; /* Indigo */
+            --accent-secondary: #06b6d4; /* Cyan */
+            --success: #10b981;
+            --danger: #ef4444;
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-display: 'Outfit', sans-serif;
+            --font-sans: 'Inter', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Header Styling */
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .brand-icon {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            color: #fff;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.25rem;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .brand h1 {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.15rem;
+        }
+
+        .badge-live {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge-live::before {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            animation: pulse-dot 1.5s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        /* Glassmorphic Cards */
+        .glass-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: var(--transition-smooth);
+        }
+
+        .glass-card:hover {
+            border-color: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        /* Form Upload */
+        .upload-title {
+            font-family: var(--font-display);
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .upload-area {
+            border: 2px dashed rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 2.5rem 2rem;
+            text-align: center;
+            background: rgba(30, 41, 59, 0.2);
+            transition: var(--transition-smooth);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent-primary);
+            background: rgba(99, 102, 241, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--accent-primary);
+            margin-bottom: 1rem;
+            transition: var(--transition-smooth);
+        }
+
+        .upload-area:hover .upload-icon {
+            transform: translateY(-5px);
+            color: var(--accent-secondary);
+        }
+
+        .upload-text {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .upload-hint {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+        }
+
+        .file-select-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-primary);
+            padding: 0.6rem 1.2rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .file-select-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .selected-file-display {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--accent-secondary);
+            font-weight: 600;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-analyze {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, #4f46e5 100%);
+            color: #fff;
+            border: none;
+            padding: 1rem;
+            border-radius: 12px;
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.25);
+            margin-top: 1.5rem;
+        }
+
+        .btn-analyze:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(99, 102, 241, 0.4);
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+        }
+
+        .btn-analyze:active {
+            transform: translateY(0);
+        }
+
+        /* Error Message */
+        .error-card {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 12px;
+            color: #fca5a5;
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 0.95rem;
+        }
+
+        /* Loading Overlay */
+        .loading-container {
+            display: none;
+            text-align: center;
+            padding: 2rem 0;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .pulse-wave {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 50px;
+        }
+
+        .pulse-bar {
+            width: 6px;
+            height: 20px;
+            background: linear-gradient(to top, var(--accent-primary), var(--accent-secondary));
+            border-radius: 3px;
+            animation: pulse-wave-animation 1.2s ease-in-out infinite;
+        }
+
+        .pulse-bar:nth-child(2) { animation-delay: 0.15s; }
+        .pulse-bar:nth-child(3) { animation-delay: 0.3s; }
+        .pulse-bar:nth-child(4) { animation-delay: 0.45s; }
+        .pulse-bar:nth-child(5) { animation-delay: 0.6s; }
+        .pulse-bar:nth-child(6) { animation-delay: 0.75s; }
+
+        @keyframes pulse-wave-animation {
+            0%, 100% { height: 15px; }
+            50% { height: 45px; }
+        }
+
+        .loading-title {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .loading-desc {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            max-width: 400px;
+        }
+
+        /* Results Layout */
+        .results-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 1rem;
+        }
+
+        .results-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .result-filename {
+            font-size: 0.85rem;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            color: var(--text-secondary);
+            border: 1px solid var(--card-border);
+            max-width: 250px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .grid-two-cols {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .grid-two-cols {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .section-card {
+            background: rgba(15, 23, 42, 0.3);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            height: 100%;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+        }
+
+        .summary-text {
+            line-height: 1.6;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Lists for actions & deadlines */
+        .item-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .action-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: var(--transition-smooth);
+        }
+
+        .action-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .action-checkbox {
+            margin-top: 0.2rem;
+            width: 17px;
+            height: 17px;
+            accent-color: var(--accent-primary);
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .action-text {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.4;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .action-item.completed .action-text {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            opacity: 0.75;
+        }
+
+        .deadline-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 10px;
+            background: rgba(6, 182, 212, 0.05);
+            border: 1px solid rgba(6, 182, 212, 0.15);
+            color: var(--accent-secondary);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .deadline-icon {
+            font-size: 1.1rem;
+        }
+
+        .no-data {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Transcript Console */
+        .transcript-console {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.25rem;
+            font-family: 'Courier New', Courier, monospace;
+            max-height: 250px;
+            overflow-y: auto;
+            color: var(--text-secondary);
+            font-size: 0.875rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .transcript-console::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .transcript-console::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 6px;
+        }
+
+        .transcript-console::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+        }
+
+        .transcript-console::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Calendar Layout */
+        .calendar-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-top: 0.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .calendar-layout {
+                grid-template-columns: 1.2fr 0.8fr;
+            }
+        }
+
+        .calendar-widget {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.25rem;
+        }
+
+        .calendar-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .calendar-nav-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .calendar-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .calendar-current-month {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .calendar-grid-header {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .calendar-grid-body {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 4px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            position: relative;
+            cursor: default;
+            transition: var(--transition-smooth);
+        }
+
+        .calendar-day.other-month {
+            color: var(--text-muted);
+            opacity: 0.3;
+        }
+
+        .calendar-day.today {
+            background: rgba(255, 255, 255, 0.08);
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .calendar-day.has-actions {
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Color-coded highlighting of dates */
+        .calendar-day.priority-high {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1.5px solid var(--danger);
+            color: #fca5a5;
+        }
+        .calendar-day.priority-high:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        .calendar-day.priority-medium {
+            background: rgba(249, 115, 22, 0.15);
+            border: 1.5px solid #f97316;
+            color: #fdba74;
+        }
+        .calendar-day.priority-medium:hover {
+            background: rgba(249, 115, 22, 0.3);
+        }
+
+        .calendar-day.priority-low {
+            background: rgba(6, 182, 212, 0.15);
+            border: 1.5px solid var(--accent-secondary);
+            color: #67e8f9;
+        }
+        .calendar-day.priority-low:hover {
+            background: rgba(6, 182, 212, 0.3);
+        }
+
+        .calendar-day.active-selected {
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        /* Dot indicators for calendar day */
+        .day-indicator {
+            position: absolute;
+            bottom: 4px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+        }
+        .day-indicator.high { background: var(--danger); }
+        .day-indicator.medium { background: #f97316; }
+        .day-indicator.low { background: var(--accent-secondary); }
+
+        /* Calendar Schedule Panel */
+        .calendar-schedule {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            min-height: 200px;
+        }
+
+        .schedule-title {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+        }
+
+        .schedule-empty {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            gap: 0.5rem;
+            text-align: center;
+        }
+
+        .schedule-empty i {
+            font-size: 1.5rem;
+        }
+
+        .schedule-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .schedule-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            padding: 0.75rem;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.02);
+            border-left: 3px solid var(--text-muted);
+        }
+
+        .schedule-item.high { border-left-color: var(--danger); }
+        .schedule-item.medium { border-left-color: #f97316; }
+        .schedule-item.low { border-left-color: var(--accent-secondary); }
+
+        .schedule-item-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        /* Badges for priority */
+        .badge-priority {
+            display: inline-block;
+            font-size: 0.7rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .badge-priority.high {
+            background: rgba(239, 68, 68, 0.15);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        .badge-priority.medium {
+            background: rgba(249, 115, 22, 0.15);
+            color: #fdba74;
+            border: 1px solid rgba(249, 115, 22, 0.3);
+        }
+        .badge-priority.low {
+            background: rgba(16, 185, 129, 0.15);
+            color: #a7f3d0;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        /* Mode Selector Card Styling */
+        .mode-container {
+            display: flex;
+            gap: 1.25rem;
+            margin-bottom: 1.75rem;
+            flex-direction: column;
+        }
+
+        @media (min-width: 576px) {
+            .mode-container {
+                flex-direction: row;
+            }
+        }
+
+        .mode-card {
+            flex: 1;
+            position: relative;
+            background: rgba(30, 41, 59, 0.25);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            user-select: none;
+        }
+
+        .mode-card:hover {
+            background: rgba(30, 41, 59, 0.4);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .mode-card.active {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.25);
+        }
+
+        .mode-card input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .mode-card-icon {
+            background: rgba(255, 255, 255, 0.05);
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            transition: var(--transition-smooth);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .mode-card.active .mode-card-icon {
+            background: linear-gradient(135deg, var(--accent-primary) 0%, var(--accent-secondary) 100%);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+            border-color: transparent;
+        }
+
+        .mode-card-title {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-primary);
+            transition: var(--transition-smooth);
+        }
+
+        .mode-card.active .mode-card-title {
+            color: #fff;
+        }
+
+        .mode-card-desc {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.2rem;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+                <h1>EchoAction AI</h1>
+                <div class="brand-subtitle">Meeting-to-Action Generation Node</div>
+            </div>
+        </div>
+        <div class="badge-live">
+            Flask Backend Node Active
+        </div>
+    </header>
+
+    {% if error %}
+    <div class="error-card">
+        <i class="fa-solid fa-circle-exclamation" style="font-size: 1.2rem; color: var(--danger)"></i>
+        <span>{{ error }}</span>
+    </div>
+    {% endif %}
+
+    <!-- Upload Form Card -->
+    <div class="glass-card" id="upload-card">
+        <h2 class="upload-title">
+            <i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-primary)"></i>
+            <span>Upload Sync Material</span>
+        </h2>
+        
+        <form method="POST" enctype="multipart/form-data" id="analyze-form">
+            <!-- Mode Selection Options -->
+            <div class="mode-container">
+                <label class="mode-card {% if mode == 'meeting' or not mode %}active{% endif %}" id="mode-meeting-label">
+                    <input type="radio" name="mode" value="meeting" {% if mode == 'meeting' or not mode %}checked{% endif %} onchange="updateModeUI('meeting')">
+                    <i class="fa-solid fa-briefcase mode-card-icon"></i>
+                    <div>
+                        <div class="mode-card-title">Meeting Mode</div>
+                        <div class="mode-card-desc">Extract summary, action items, and calendar deadlines</div>
+                    </div>
+                </label>
+                <label class="mode-card {% if mode == 'class' %}active{% endif %}" id="mode-class-label">
+                    <input type="radio" name="mode" value="class" {% if mode == 'class' %}checked{% endif %} onchange="updateModeUI('class')">
+                    <i class="fa-solid fa-graduation-cap mode-card-icon"></i>
+                    <div>
+                        <div class="mode-card-title">Class Mode</div>
+                        <div class="mode-card-desc">Generate lecture notes, key concepts, and study assignments</div>
+                    </div>
+                </label>
+            </div>
+
+            <div class="upload-area" onclick="document.getElementById('file-input').click();">
+                <input type="file" name="file" id="file-input" accept=".txt,.mp3,.wav,.m4a,.ogg,.flac,.mp4,.mkv,.avi,.mov,.flv,.wmv,.m4v,.mpeg,.mpg" style="display: none;" onchange="displaySelectedFile(this);">
+                <div class="upload-icon">
+                    <i class="fa-solid fa-photo-film"></i>
+                </div>
+                <p class="upload-text">Drag & drop or click to upload</p>
+                <p class="upload-hint">Supports transcripts (.txt), audio (.mp3, .wav, .m4a, .ogg, .flac), or video (.mp4, .mkv, .avi, .mov)</p>
+                <button type="button" class="file-select-btn">
+                    <i class="fa-solid fa-folder-open"></i> Select File
+                </button>
+                <div class="selected-file-display" id="file-display">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span id="file-name-text">No file selected</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-analyze">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>{{ "Analyze Class Material" if mode == 'class' else "Analyze Meeting Material" }}</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Loading Screen (shown on submit) -->
+    <div class="glass-card loading-container" id="loading-card">
+        <div class="pulse-wave">
+            <span class="pulse-bar"></span>
+            <span class="pulse-bar"></span>
+            <span class="pulse-bar"></span>
+            <span class="pulse-bar"></span>
+            <span class="pulse-bar"></span>
+            <span class="pulse-bar"></span>
+        </div>
+        <h3 class="loading-title" id="loading-title">Analyzing Meeting Content...</h3>
+        <p class="loading-desc" id="loading-desc">Whisper is parsing the speech patterns and applying the NLP heuristic algorithm. This might take up to 60 seconds depending on the file duration.</p>
+    </div>
+
+    {% if success %}
+    <!-- Analysis Results Card -->
+    <div class="glass-card" id="results-card">
+        <div class="results-header">
+            <h2 class="results-title">
+                <i class="fa-solid fa-chart-pie" style="color: var(--accent-secondary)"></i>
+                <span>Analysis Output</span>
+            </h2>
+            {% if filename %}
+            <div class="result-filename" title="{{ filename }}">
+                <i class="fa-solid fa-file-code" style="margin-right: 0.3rem; color: var(--accent-secondary)"></i>
+                {{ filename }}
+            </div>
+            {% endif %}
+        </div>
+
+        {% if mode == 'class' %}
+        <!-- Class Mode Layout -->
+        
+        <!-- 1) Generate Lecture Notes -->
+        <div class="section-card">
+            <h3 class="section-title">
+                <i class="fa-solid fa-file-signature" style="color: var(--accent-primary)"></i>
+                Generate Lecture Notes
+            </h3>
+            <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+                <div>
+                    <h4 style="font-family: var(--font-display); font-size: 1rem; color: #fff; margin-bottom: 0.5rem;">Lecture Summary</h4>
+                    <p class="summary-text">
+                        {{ summary if summary else "No summary could be extracted." }}
+                    </p>
+                </div>
+                {% if class_notes and (class_notes.highlights or class_notes.important_points) %}
+                <div>
+                    <h4 style="font-family: var(--font-display); font-size: 1rem; color: #fff; margin-bottom: 0.5rem;">Key Highlights & Important Points</h4>
+                    <ul class="item-list">
+                        {% for highlight in class_notes.highlights %}
+                        <li class="action-item" style="padding: 0.6rem 0.8rem;">
+                            <div style="flex: 1; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.4;">
+                                <i class="fa-solid fa-circle-info" style="color: var(--success); margin-right: 0.5rem; font-size: 0.8rem;"></i>
+                                {{ highlight }}
+                            </div>
+                        </li>
+                        {% endfor %}
+                        {% for pt in class_notes.important_points %}
+                        {% if pt not in class_notes.highlights %}
+                        <li class="action-item" style="padding: 0.6rem 0.8rem;">
+                            <div style="flex: 1; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.4;">
+                                <i class="fa-solid fa-star" style="color: #f59e0b; margin-right: 0.5rem; font-size: 0.8rem;"></i>
+                                {{ pt }}
+                            </div>
+                        </li>
+                        {% endif %}
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 2) Key Concepts -->
+        <div class="grid-two-cols" style="margin-top: 1.5rem;">
+            <!-- Concepts & Definitions -->
+            <div class="section-card">
+                <h3 class="section-title">
+                    <i class="fa-solid fa-book-open" style="color: var(--accent-secondary)"></i>
+                    Key Concepts & Definitions
+                </h3>
+                {% if class_notes and class_notes.concepts %}
+                <ul class="item-list">
+                    {% for concept in class_notes.concepts %}
+                    <li class="action-item" style="padding: 0.75rem 1rem;">
+                        <div style="flex: 1; color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5;">
+                            {{ concept }}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="no-data">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span>No specific concepts extracted.</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Q&A & Study Guide -->
+            <div class="section-card">
+                <h3 class="section-title">
+                    <i class="fa-solid fa-circle-question" style="color: var(--accent-secondary)"></i>
+                    Study Guide & Q&A
+                </h3>
+                {% if class_notes and class_notes.study_notes %}
+                <ul class="item-list">
+                    {% for note in class_notes.study_notes %}
+                    <li class="action-item" style="padding: 0.75rem 1rem; display: block; border-left: 3px solid var(--accent-secondary);">
+                        {% if note.type == 'qa' %}
+                        <div style="font-weight: 600; color: #fff; font-size: 0.85rem; margin-bottom: 0.25rem;">Q: {{ note.title }}</div>
+                        <div style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.4;">A: {{ note.content }}</div>
+                        {% else %}
+                        <div style="color: var(--text-secondary); font-size: 0.85rem; line-height: 1.4;">{{ note.content }}</div>
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="no-data">
+                    <i class="fa-solid fa-file-invoice"></i>
+                    <span>No study notes generated.</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+
+
+        <!-- Raw Transcript / Extracted Text -->
+        <div class="section-card" style="margin-top: 1.5rem;">
+            <h3 class="section-title">
+                <i class="fa-solid fa-terminal" style="color: var(--text-muted)"></i>
+                Raw Transcript / Extracted Text
+            </h3>
+            <div class="transcript-console">{{ transcript }}</div>
+        </div>
+
+        {% else %}
+        <!-- Meeting Mode Layout (Original, unchanged) -->
+        <div class="grid-two-cols">
+            <!-- Left Column: Summary -->
+            <div class="section-card">
+                <h3 class="section-title">
+                    <i class="fa-solid fa-align-left" style="color: var(--accent-primary)"></i>
+                    Summary Overview
+                </h3>
+                <p class="summary-text">
+                    {{ summary if summary else "No summary could be extracted." }}
+                </p>
+            </div>
+
+            <!-- Right Column: Deadlines -->
+            <div class="section-card">
+                <h3 class="section-title">
+                    <i class="fa-solid fa-calendar-day" style="color: var(--accent-secondary)"></i>
+                    Deadlines Detected
+                </h3>
+                {% if deadlines %}
+                <ul class="item-list">
+                    {% for deadline in deadlines %}
+                    <li class="deadline-item">
+                        <i class="fa-solid fa-clock deadline-icon"></i>
+                        <span>{{ deadline }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <div class="no-data">
+                    <i class="fa-solid fa-calendar-xmark"></i>
+                    <span>No specific calendar deadlines found.</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Tasks to be Done & Completed Tasks Grid -->
+        <div class="grid-two-cols" style="margin-top: 1.5rem;">
+            <!-- Tasks to be Done -->
+            <div class="section-card">
+                <h3 class="section-title">
+                    <i class="fa-solid fa-list-check" style="color: var(--accent-primary)"></i>
+                    {{ "Assignments / Study Tasks" if mode == 'class' else "Tasks to be Done" }}
+                </h3>
+                {% if actions %}
+                <ul class="item-list" id="todo-tasks-list">
+                    {% for action in actions %}
+                    <li class="action-item" id="task-container-{{ loop.index }}">
+                        <input type="checkbox" class="action-checkbox" id="item-{{ loop.index }}">
+                        <div style="flex: 1; display: flex; flex-direction: column; gap: 0.25rem;">
+                            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+                                <label for="item-{{ loop.index }}" class="action-text">{{ action.text }}</label>
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <span class="badge-priority {{ action.priority.lower() }}">{{ action.priority }}</span>
+                                    {% if action.date %}
+                                    <span style="font-size: 0.8rem; color: var(--accent-secondary); font-weight: 500;">
+                                        <i class="fa-solid fa-calendar-day" style="margin-right: 0.2rem;"></i>
+                                        {{ action.date }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <ul class="item-list" id="todo-tasks-list"></ul>
+                {% endif %}
+                <div class="no-data" id="no-todo-message" style="{% if actions %}display: none;{% endif %}">
+                    <i class="fa-solid fa-circle-check" style="color: var(--success)"></i>
+                    <span>No pending tasks.</span>
+                </div>
+            </div>
+
+            <!-- Completed Tasks -->
+            <div class="section-card">
+                <h3 class="section-title">
+                    <i class="fa-solid fa-circle-check" style="color: var(--success)"></i>
+                    {{ "Completed Assignments" if mode == 'class' else "Completed Tasks" }}
+                </h3>
+                <ul class="item-list" id="completed-tasks-list">
+                    <!-- Ticked items will be appended here -->
+                </ul>
+                <div class="no-data" id="no-completed-message">
+                    <i class="fa-solid fa-clipboard-list"></i>
+                    <span>No completed tasks yet.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Interactive Calendar (Full Width Below Overview) -->
+        <div class="section-card" style="margin-top: 1.5rem;">
+            <h3 class="section-title">
+                <i class="fa-solid fa-calendar-alt" style="color: var(--accent-secondary)"></i>
+                {{ "Interactive Study Calendar" if mode == 'class' else "Interactive Meeting Calendar" }}
+            </h3>
+            <div class="calendar-layout">
+                <!-- Left: Calendar Widget -->
+                <div class="calendar-widget">
+                    <div class="calendar-nav">
+                        <button type="button" class="calendar-nav-btn" onclick="changeMonth(-1);">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <h4 class="calendar-current-month" id="calendar-month-year">June 2026</h4>
+                        <button type="button" class="calendar-nav-btn" onclick="changeMonth(1);">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                    <div class="calendar-grid-header">
+                        <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                    </div>
+                    <div class="calendar-grid-body" id="calendar-days">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+                <!-- Right: Schedule Details Panel -->
+                <div class="calendar-schedule">
+                    <h4 class="schedule-title" id="schedule-date-header">Selected Date Schedule</h4>
+                    <div class="schedule-empty" id="schedule-empty-state">
+                        <i class="fa-solid fa-hand-pointer"></i>
+                        <span>Click on a marked date to view plans.</span>
+                    </div>
+                    <ul class="schedule-list" id="schedule-items-list" style="display: none;">
+                        <!-- Rendered by JS -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full Transcript -->
+        <div class="section-card" style="margin-top: 1.5rem;">
+            <h3 class="section-title">
+                <i class="fa-solid fa-terminal" style="color: var(--text-muted)"></i>
+                Raw Transcript / Extracted Text
+            </h3>
+            <div class="transcript-console">{{ transcript }}</div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // Inject action items list from Flask backend
+        const actionItems = {{ actions|tojson|safe }};
+        
+        let currentDate = new Date();
+        let displayMonth = currentDate.getMonth();
+        let displayYear = currentDate.getFullYear();
+        
+        // Find the first action item with a date and parse it to initialize displayMonth/displayYear
+        const datedActions = actionItems.filter(act => act.date);
+        if (datedActions.length > 0) {
+            const firstDate = new Date(datedActions[0].date);
+            if (!isNaN(firstDate.getTime())) {
+                displayMonth = firstDate.getMonth();
+                displayYear = firstDate.getFullYear();
+            }
+        }
+        
+        // Cache elements
+        const calendarMonthYear = document.getElementById('calendar-month-year');
+        const calendarDays = document.getElementById('calendar-days');
+        const scheduleDateHeader = document.getElementById('schedule-date-header');
+        const scheduleEmptyState = document.getElementById('schedule-empty-state');
+        const scheduleItemsList = document.getElementById('schedule-items-list');
+        
+        const monthNames = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December"
+        ];
+        
+        function renderCalendar(month, year) {
+            calendarDays.innerHTML = "";
+            calendarMonthYear.textContent = `${monthNames[month]} ${year}`;
+            
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            const totalDays = new Date(year, month + 1, 0).getDate();
+            const prevTotalDays = new Date(year, month, 0).getDate();
+            
+            // Render previous month days
+            for (let i = firstDayIndex; i > 0; i--) {
+                const dayNum = prevTotalDays - i + 1;
+                const prevDateStr = formatDateStr(year, month - 1, dayNum);
+                createDayElement(dayNum, true, prevDateStr);
+            }
+            
+            // Render current month days
+            for (let i = 1; i <= totalDays; i++) {
+                const dateStr = formatDateStr(year, month, i);
+                createDayElement(i, false, dateStr);
+            }
+            
+            // Render next month days
+            const totalSlots = firstDayIndex + totalDays;
+            const remainingSlots = totalSlots % 7 === 0 ? 0 : 7 - (totalSlots % 7);
+            for (let i = 1; i <= remainingSlots; i++) {
+                const nextDateStr = formatDateStr(year, month + 1, i);
+                createDayElement(i, true, nextDateStr);
+            }
+        }
+        
+        function formatDateStr(year, month, day) {
+            let d = new Date(year, month, day);
+            let y = d.getFullYear();
+            let m = String(d.getMonth() + 1).padStart(2, '0');
+            let dayStr = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${dayStr}`;
+        }
+        
+        function createDayElement(dayNum, isOtherMonth, dateStr) {
+            const dayDiv = document.createElement('div');
+            dayDiv.classList.add('calendar-day');
+            dayDiv.textContent = dayNum;
+            
+            if (isOtherMonth) {
+                dayDiv.classList.add('other-month');
+            } else {
+                const today = new Date();
+                if (today.getDate() === dayNum && today.getMonth() === displayMonth && today.getFullYear() === displayYear) {
+                    dayDiv.classList.add('today');
+                }
+                
+                // Find actions on this day
+                const dayActions = actionItems.filter(act => act.date === dateStr);
+                if (dayActions.length > 0) {
+                    dayDiv.classList.add('has-actions');
+                    
+                    // Determine highest priority
+                    let highestPriority = 'Low';
+                    if (dayActions.some(act => act.priority === 'High')) {
+                        highestPriority = 'High';
+                    } else if (dayActions.some(act => act.priority === 'Medium')) {
+                        highestPriority = 'Medium';
+                    }
+                    
+                    dayDiv.classList.add(`priority-${highestPriority.toLowerCase()}`);
+                    
+                    const dot = document.createElement('span');
+                    dot.classList.add('day-indicator', highestPriority.toLowerCase());
+                    dayDiv.appendChild(dot);
+                    
+                    dayDiv.addEventListener('click', () => {
+                        document.querySelectorAll('.calendar-day').forEach(el => el.classList.remove('active-selected'));
+                        dayDiv.classList.add('active-selected');
+                        showScheduleForDate(dateStr, dayActions);
+                    });
+                }
+            }
+            
+            calendarDays.appendChild(dayDiv);
+        }
+        
+        function changeMonth(direction) {
+            displayMonth += direction;
+            if (displayMonth < 0) {
+                displayMonth = 11;
+                displayYear -= 1;
+            } else if (displayMonth > 11) {
+                displayMonth = 0;
+                displayYear += 1;
+            }
+            renderCalendar(displayMonth, displayYear);
+        }
+        
+        function showScheduleForDate(dateStr, dayActions) {
+            const dateObj = new Date(dateStr + "T00:00:00");
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            scheduleDateHeader.textContent = dateObj.toLocaleDateString('en-US', options);
+            
+            scheduleEmptyState.style.display = 'none';
+            scheduleItemsList.innerHTML = "";
+            scheduleItemsList.style.display = 'flex';
+            
+            dayActions.forEach(action => {
+                const li = document.createElement('li');
+                li.classList.add('schedule-item', action.priority.toLowerCase());
+                
+                li.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+                        <span class="badge-priority ${action.priority.toLowerCase()}">${action.priority} Priority</span>
+                    </div>
+                    <p class="schedule-item-text">${action.text}</p>
+                `;
+                scheduleItemsList.appendChild(li);
+            });
+        }
+        
+        // Render initially
+        if (calendarDays && calendarMonthYear) {
+            renderCalendar(displayMonth, displayYear);
+            
+            // Auto-select first date with tasks if available
+            if (datedActions.length > 0) {
+                setTimeout(() => {
+                    const firstDateStr = datedActions[0].date;
+                    const days = document.querySelectorAll('.calendar-day:not(.other-month)');
+                    for (let day of days) {
+                        const targetDayNum = parseInt(firstDateStr.split('-')[2]);
+                        if (parseInt(day.textContent) === targetDayNum && day.classList.contains('has-actions')) {
+                            day.click();
+                            break;
+                        }
+                    }
+                }, 100);
+            } else {
+                // Update Empty State for Calendar
+                const scheduleEmpty = document.getElementById('schedule-empty-state');
+                if (scheduleEmpty) {
+                    scheduleEmpty.innerHTML = `
+                        <i class="fa-solid fa-calendar-xmark" style="font-size: 1.5rem; color: var(--text-muted)"></i>
+                        <span style="margin-top: 0.5rem; line-height: 1.4;">No action item deadlines were detected to plot on the calendar.</span>
+                    `;
+                }
+            }
+        }
+
+        // Task completion interactivity logic
+        const todoList = document.getElementById('todo-tasks-list');
+        const completedList = document.getElementById('completed-tasks-list');
+        const noTodoMsg = document.getElementById('no-todo-message');
+        const noCompletedMsg = document.getElementById('no-completed-message');
+
+        function updateTasksEmptyStates() {
+            if (todoList && noTodoMsg) {
+                noTodoMsg.style.display = todoList.children.length === 0 ? 'flex' : 'none';
+            }
+            if (completedList && noCompletedMsg) {
+                noCompletedMsg.style.display = completedList.children.length === 0 ? 'flex' : 'none';
+            }
+        }
+
+        // Add event listeners to all checkable task action items
+        if (todoList) {
+            const checkboxes = document.querySelectorAll('.action-checkbox');
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', (e) => {
+                    const li = e.target.closest('.action-item');
+                    if (e.target.checked) {
+                        li.classList.add('completed');
+                        completedList.appendChild(li);
+                    } else {
+                        li.classList.remove('completed');
+                        todoList.appendChild(li);
+                    }
+                    updateTasksEmptyStates();
+                });
+            });
+
+            // Initialize empty states display
+            updateTasksEmptyStates();
+        }
+    </script>
+    {% endif %}
+</div>
+
+<script>
+    // Mode Selection Active UI updater
+    window.updateModeUI = function(mode) {
+        const meetingLabel = document.getElementById('mode-meeting-label');
+        const classLabel = document.getElementById('mode-class-label');
+        const submitBtnText = document.querySelector('.btn-analyze span');
+        
+        if (mode === 'meeting') {
+            meetingLabel.classList.add('active');
+            classLabel.classList.remove('active');
+            if (submitBtnText) submitBtnText.textContent = "Analyze Meeting Material";
+        } else {
+            classLabel.classList.add('active');
+            meetingLabel.classList.remove('active');
+            if (submitBtnText) submitBtnText.textContent = "Analyze Class Material";
+        }
+    };
+    function displaySelectedFile(input) {
+        const fileDisplay = document.getElementById('file-display');
+        const fileNameText = document.getElementById('file-name-text');
+        
+        if (input.files && input.files[0]) {
+            const file = input.files[0];
+            fileNameText.textContent = file.name;
+            fileDisplay.style.display = 'flex';
+            
+            const ext = file.name.split('.').pop().toLowerCase();
+            const loadingTitle = document.getElementById('loading-title');
+            const loadingDesc = document.getElementById('loading-desc');
+            const uploadIcon = document.querySelector('.upload-icon i');
+            
+            if (ext === 'txt') {
+                uploadIcon.className = "fa-solid fa-file-lines";
+                loadingTitle.textContent = "Processing Text Transcript...";
+                loadingDesc.textContent = "Reading file records and applying the NLP heuristic algorithm. This will take just a few seconds.";
+            } else if (['mp4', 'mkv', 'avi', 'mov', 'flv', 'wmv', 'm4v', 'mpeg', 'mpg'].includes(ext)) {
+                uploadIcon.className = "fa-solid fa-file-video";
+                loadingTitle.textContent = "Transcribing Video & Generating Actions...";
+                loadingDesc.textContent = "Whisper is extracting and transcribing the audio track from the video file. After that, we extract summaries, actions, and deadlines. This may take up to 60 seconds.";
+            } else {
+                uploadIcon.className = "fa-solid fa-file-audio";
+                loadingTitle.textContent = "Transcribing Audio & Generating Actions...";
+                loadingDesc.textContent = "Whisper is transcribing speech-to-text. After that, we extract summaries, actions, and deadlines. This may take up to 60 seconds depending on the audio duration.";
+            }
+        }
+    }
+
+    // Drag and drop handlers
+    const uploadArea = document.querySelector('.upload-area');
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+        uploadArea.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadArea.style.borderColor = 'var(--accent-primary)';
+            uploadArea.style.background = 'rgba(99, 102, 241, 0.08)';
+        }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        uploadArea.addEventListener(eventName, (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            uploadArea.style.borderColor = 'rgba(255, 255, 255, 0.15)';
+            uploadArea.style.background = 'rgba(30, 41, 59, 0.2)';
+        }, false);
+    });
+
+    uploadArea.addEventListener('drop', (e) => {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        const fileInput = document.getElementById('file-input');
+        
+        if (files.length) {
+            fileInput.files = files;
+            displaySelectedFile(fileInput);
+        }
+    }, false);
+
+    // Form submit loader toggle
+    document.getElementById('analyze-form').addEventListener('submit', function(e) {
+        document.getElementById('upload-card').style.display = 'none';
+        const resultsCard = document.getElementById('results-card');
+        if (resultsCard) {
+            resultsCard.style.display = 'none';
+        }
+        
+        // Dynamic loading title based on selected mode
+        const isClass = document.querySelector('input[name="mode"]:checked').value === 'class';
+        const loadingTitle = document.getElementById('loading-title');
+        if (loadingTitle) {
+            loadingTitle.textContent = isClass ? "Analyzing Class Content..." : "Analyzing Meeting Content...";
+        }
+        
+        document.getElementById('loading-card').style.display = 'flex';
+    });
+</script>
+
+</body>
+</html>
