@@ -13,6 +13,7 @@ pkgutil.get_loader = _get_loader
 
 import torch
 import whisper
+import numpy as np
 import re
 import os
 import datetime
@@ -55,6 +56,27 @@ ALLOWED_EXTENSIONS = {
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def load_audio_for_transcription(filepath):
+    try:
+        audio = whisper.load_audio(filepath)
+    except Exception as exc:
+        raise RuntimeError(f"Could not decode audio file: {exc}") from exc
+
+    if audio is None:
+        raise ValueError("Audio file produced no audio data.")
+
+    if getattr(audio, "size", 0) == 0:
+        raise ValueError("Audio file contains no samples.")
+
+    if getattr(audio, "ndim", 1) != 1:
+        audio = np.ravel(audio)
+
+    if not np.isfinite(audio).all():
+        raise ValueError("Audio waveform contains invalid values.")
+
+    return audio
 
 # Summary extraction
 def generate_summary(text):
@@ -400,14 +422,25 @@ def index():
                 
                 try:
                     print(f"Transcribing audio file: {filepath}")
-                    result = model.transcribe(filepath)
-                    meeting_text = result["text"]
+                    audio = load_audio_for_transcription(filepath)
+                    result = model.transcribe(audio, fp16=False)
+                    meeting_text = result.get("text", "")
                 except Exception as e:
-                    error_msg = str(e)
-                    if "Failed to load audio" in error_msg or "Invalid data found" in error_msg or "non-zero exit status" in error_msg:
-                        error = "Error transcribing audio: The uploaded file does not contain valid audio data. Please check that the file is not corrupted."
+                    error_msg = str(e).lower()
+                    if any(marker in error_msg for marker in [
+                        "failed to load audio",
+                        "invalid data found",
+                        "non-zero exit status",
+                        "reshape",
+                        "zero elements",
+                        "no audio data",
+                        "no samples",
+                        "could not decode audio",
+                        "invalid values"
+                    ]):
+                        error = "Error transcribing audio: The uploaded file does not contain valid audio data or has no audible speech to transcribe. Please try a different file."
                     else:
-                        error = f"Error transcribing audio: {error_msg}"
+                        error = f"Error transcribing audio: {e}"
                     return render_template("index.html", error=error)
                 finally:
                     if os.path.exists(filepath):
